@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+
+# The smoke-test fixture deliberately contains a node_modules directory so the
+# committed-build check has something real to find. Keep it in version control.
+!test/fixtures/risky/node_modules/
+!test/fixtures/risky/node_modules/**

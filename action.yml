@@ -1,0 +1,65 @@
+name: Slopcheck
+description: Structural risk scan for AI-built repos, posted as a pull-request comment
+
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  repository-path:
+    description: Path to the checked-out repository to scan, relative to the workspace
+    required: false
+    default: "."
+  threshold:
+    description: Fail when the score is at or above this value (0-100). Lower is stricter. Default is advisory.
+    required: false
+    default: "70"
+  github-token:
+    description: Token used to create or update the PR comment. Needs pull-requests write.
+    required: false
+    default: ${{ github.token }}
+  comment:
+    description: Set to "false" to skip the PR comment and only write the job summary
+    required: false
+    default: "true"
+
+outputs:
+  score:
+    description: Slopcheck score, 0-100 (higher is worse)
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: Grade label for the score
+    value: ${{ steps.scan.outputs.grade }}
+  findingCount:
+    description: Number of findings
+    value: ${{ steps.scan.outputs.findingCount }}
+  tone:
+    description: Grade tone (ok, medium or high)
+    value: ${{ steps.scan.outputs.tone }}
+  passed:
+    description: "true when the score is below the threshold"
+    value: ${{ steps.scan.outputs.passed }}
+
+runs:
+  # Composite action: the analysis is a plain ES module run by Node 20+. There is
+  # no build step, no bundled node_modules and no dependencies to install.
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      run: |
+        set -euo pipefail
+        NODE_BIN="$(command -v node || true)"
+        if [ -z "$NODE_BIN" ] && [ -n "${RUNNER_TOOL_CACHE:-}" ]; then
+          NODE_BIN="$(ls -d "$RUNNER_TOOL_CACHE"/node/20*/x64/bin/node 2>/dev/null | sort -V | tail -1 || true)"
+        fi
+        if [ -z "$NODE_BIN" ]; then
+          echo "::error::Slopcheck needs Node 20+ on the runner and could not find a node binary."
+          exit 2
+        fi
+        "$NODE_BIN" "$GITHUB_ACTION_PATH/src/main.js"
+      env:
+        INPUT_REPOSITORY_PATH: ${{ inputs.repository-path }}
+        INPUT_THRESHOLD: ${{ inputs.threshold }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_COMMENT: ${{ inputs.comment }}

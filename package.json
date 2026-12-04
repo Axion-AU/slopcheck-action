@@ -1,0 +1,16 @@
+{
+  "name": "slopcheck-action",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Action: Slopcheck structural risk scan for pull requests",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node script/smoke-test.mjs",
+    "smoke": "node script/smoke-test.mjs",
+    "scan": "node src/main.js --path . --dry-run"
+  }
+}
