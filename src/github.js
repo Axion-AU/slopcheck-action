@@ -66,8 +66,12 @@ function request(method, endpoint, token, body) {
  * token posts as its owner. Both are ours. Anything else is a person who may
  * have quoted the marker, and is never edited.
  */
-function isOurs(comment, actor) {
-  const user = comment && comment.user ? comment.user : {};
+function isOurs(comment, actor, marker) {
+  if (!comment || typeof comment.body !== "string") return false;
+  // Our report always begins with the marker. A comment that merely quotes it
+  // further down is somebody else's.
+  if (!comment.body.trimStart().startsWith(marker)) return false;
+  const user = comment.user ? comment.user : {};
   const login = String(user.login || "");
   if (user.type === "Bot" || login.endsWith("[bot]")) return true;
   return Boolean(actor) && login.toLowerCase() === String(actor).toLowerCase();
@@ -75,15 +79,30 @@ function isOurs(comment, actor) {
 
 function findMarked(comments, marker, actor) {
   if (!Array.isArray(comments)) return null;
+  return comments.find((comment) => isOurs(comment, actor, marker)) || null;
+}
+
+function hasMarker(comments, marker) {
   return (
-    comments.find(
-      (comment) =>
-        comment &&
-        typeof comment.body === "string" &&
-        comment.body.includes(marker) &&
-        isOurs(comment, actor)
-    ) || null
+    Array.isArray(comments) &&
+    comments.some((comment) => comment && typeof comment.body === "string" && comment.body.includes(marker))
   );
+}
+
+/* The token's own login, fetched at most once per process. */
+const loginCache = new Map();
+
+async function loginFor(token) {
+  if (loginCache.has(token)) return loginCache.get(token);
+  let login = "";
+  try {
+    const me = await request("GET", "/user", token);
+    login = me && me.login ? String(me.login) : "";
+  } catch {
+    login = "";
+  }
+  loginCache.set(token, login);
+  return login;
 }
 
 /**
@@ -94,6 +113,7 @@ export async function upsertComment({ token, owner, repo, issueNumber, body, mar
   const base = `/repos/${owner}/${repo}/issues/${issueNumber}/comments`;
   const actor = process.env.GITHUB_ACTOR || "";
 
+  const seen = [];
   let previous = null;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const batch = await request(
@@ -101,8 +121,17 @@ export async function upsertComment({ token, owner, repo, issueNumber, body, mar
       `${base}?per_page=${PER_PAGE}&page=${page}&sort=created&direction=desc`,
       token
     );
+    if (Array.isArray(batch)) seen.push(...batch);
     previous = findMarked(batch, marker, actor);
     if (previous || !Array.isArray(batch) || batch.length < PER_PAGE) break;
+  }
+
+  // A personal access token posts as its owner, so the author is neither a bot
+  // nor necessarily GITHUB_ACTOR. Ask the API who we are before giving up and
+  // creating a duplicate.
+  if (!previous && token && hasMarker(seen, marker)) {
+    const login = await loginFor(token);
+    if (login) previous = findMarked(seen, marker, login);
   }
 
   if (previous) {

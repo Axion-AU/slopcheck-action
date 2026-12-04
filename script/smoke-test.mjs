@@ -202,7 +202,7 @@ const calls = [];
 
 stubApi(
   [
-    { status: 200, payload: [{ id: 7, body: `old\n${marker}`, user: { login: "github-actions[bot]", type: "Bot" } }] },
+    { status: 200, payload: [{ id: 7, body: `${marker}\nold report`, user: { login: "github-actions[bot]", type: "Bot" } }] },
     { status: 200, payload: { id: 7 } },
   ],
   calls
@@ -221,17 +221,31 @@ ok(created.action === "created" && created.id === 9, "a missing comment is creat
 ok(calls[1].method === "POST" && calls[1].path === "/repos/o/r/issues/3/comments", "create POSTs to the issue comments endpoint");
 
 calls.length = 0;
-stubApi([{ status: 200, payload: [{ id: 11, body: `${marker} quoted by a human`, user: { login: "maintainer", type: "User" } }] }, { status: 201, payload: { id: 12 } }], calls);
+stubApi(
+  [
+    { status: 200, payload: [{ id: 11, body: `> quoting ${marker}\nquoted by a human`, user: { login: "maintainer", type: "User" } }] },
+    { status: 200, payload: { login: "someone-else" } },
+    { status: 201, payload: { id: 12 } },
+  ],
+  calls
+);
 await upsertComment({ token: "t0ken", owner: "o", repo: "r", issueNumber: 3, body, marker });
-ok(calls[1].method === "POST", "a human comment that quotes the marker is never edited");
+ok(calls[2].method === "POST", "a human comment that quotes the marker is never edited");
 
 /* A personal access token posts as a user, not a bot. That comment is ours. */
-process.env.GITHUB_ACTOR = "maintainer";
 calls.length = 0;
-stubApi([{ status: 200, payload: [{ id: 13, body, user: { login: "maintainer", type: "User" } }] }, { status: 200, payload: { id: 13 } }], calls);
-const asUser = await upsertComment({ token: "t0ken", owner: "o", repo: "r", issueNumber: 3, body, marker });
+stubApi(
+  [
+    { status: 200, payload: [{ id: 13, body, user: { login: "pat-owner", type: "User" } }] },
+    { status: 200, payload: { login: "pat-owner" } },
+    { status: 200, payload: { id: 13 } },
+  ],
+  calls
+);
+const asUser = await upsertComment({ token: "t0ken-pat", owner: "o", repo: "r", issueNumber: 3, body, marker });
 ok(asUser.action === "updated" && asUser.id === 13, "a marker comment by the token's own user is updated");
-delete process.env.GITHUB_ACTOR;
+ok(calls[1].path === "/user", "the token's identity is resolved before creating a duplicate");
+ok(calls[2].method === "PATCH", "the resolved-owner comment is PATCHed");
 
 https.request = originalRequest;
 
