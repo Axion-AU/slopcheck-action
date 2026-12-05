@@ -1,4 +1,4 @@
-name: Slopcheck
+name: Slopcheck Action
 description: Structural risk scan for AI-built repos, posted as a pull-request comment
 
 branding:
