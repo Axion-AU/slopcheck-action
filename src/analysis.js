@@ -1,4 +1,4 @@
-/* Slopcheck analysis engine.
+/* Ship Readiness analysis engine.
  *
  * Pure, dependency-free ES module. No DOM, no network, no Node APIs.
  * Runs unchanged in the browser and under `node --test`.

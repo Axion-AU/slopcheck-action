@@ -3,7 +3,7 @@
   "version": "1.0.2",
   "private": true,
   "type": "module",
-  "description": "GitHub Action: Slopcheck structural risk scan for pull requests",
+  "description": "GitHub Action: Ship Readiness structural risk scan for pull requests",
   "license": "MIT",
   "engines": {
     "node": ">=20"

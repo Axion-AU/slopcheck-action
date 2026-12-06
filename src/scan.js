@@ -1,4 +1,4 @@
-/* Local working-tree scanner for slopcheck-action.
+/* Local working-tree scanner for shipreadiness-action.
  *
  * Collects the file list, samples it with the shared analysis logic and reads
  * the sampled files with fs. No network, no GitHub API: whatever is checked out

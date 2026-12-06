@@ -1,10 +1,10 @@
-# Slopcheck Action
+# Ship Readiness Action
 
-A GitHub Action that runs [Slopcheck](https://slopcheck.axionventures.com.au/)
+A GitHub Action that runs [Ship Readiness](https://shipreadiness.axionventures.com.au/)
 against the code in a pull request and posts the result as a single, updated PR
 comment.
 
-Slopcheck is a structural risk scan for fast-built (usually AI-assisted) code:
+Ship Readiness is a structural risk scan for fast-built (usually AI-assisted) code:
 missing tests, TypeScript checks switched off, committed `.env` files and
 key-shaped strings, committed build output, lockfile problems, unsafe HTML/eval
 and oversized source files. It reports what it saw, the files that prove it, and
@@ -17,7 +17,7 @@ executed.
 ## Usage
 
 ```yaml
-name: Slopcheck
+name: Ship Readiness
 
 on:
   pull_request:
@@ -28,11 +28,11 @@ permissions:
   pull-requests: write
 
 jobs:
-  slopcheck:
+  shipreadiness:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Axion-AU/slopcheck-action@v1
+      - uses: Axion-AU/shipreadiness-action@v1
         with:
           repository-path: .
           threshold: 70
@@ -51,12 +51,12 @@ The step is a composite action that runs its own plain-Node script — there is 
 
 ### Advisory only
 
-The default threshold is `70`, and Slopcheck only scores 70+ when several
+The default threshold is `70`, and Ship Readiness only scores 70+ when several
 serious patterns are present at once. If you never want the step to fail the
 job, add:
 
 ```yaml
-      - uses: Axion-AU/slopcheck-action@v1
+      - uses: Axion-AU/shipreadiness-action@v1
         continue-on-error: true
 ```
 
@@ -93,7 +93,7 @@ already means the job passes, so the default is advisory in practice.
    — root config and docs first, then shallow source files spread across
    top-level folders.
 3. Reads those files with `fs` and runs `src/analysis.js`, copied byte-for-byte
-   from the Slopcheck repository.
+   from the Ship Readiness repository.
 4. Renders a Markdown report and creates the PR comment, or edits the existing
    comment carrying the hidden `<!-- slopcheck-report -->` marker.
 5. Writes the same report to the job summary, sets the outputs, and exits `1`
@@ -158,7 +158,7 @@ unexpected failure.
 ## Develop
 
 ```
-src/analysis.js   copied verbatim from slopcheck/src/analysis.js
+src/analysis.js   copied verbatim from shipreadiness/src/analysis.js
 src/scan.js       git/file-tree listing and fs reads
 src/report.js     Markdown rendering and threshold decision
 src/github.js     minimal REST client for comment create/update

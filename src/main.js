@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Entry point for slopcheck-action.
+/* Entry point for shipreadiness-action.
  *
  * Runs the local scan, renders the report, posts/updates the PR comment, writes
  * the job summary and outputs, then exits 1 only when the score is at or above
@@ -18,7 +18,7 @@ import { scanDirectory } from "./scan.js";
 import { MARKER, gate, renderComment } from "./report.js";
 import { upsertComment } from "./github.js";
 
-const SITE_URL = "https://slopcheck.axionventures.com.au/";
+const SITE_URL = "https://shipreadiness.axionventures.com.au/";
 
 function parseArgs(argv) {
   const flags = { json: false, dryRun: false, path: null, threshold: null };
@@ -100,7 +100,7 @@ async function main() {
 
   // --json is meant to be pipeable, so progress lines go to stderr there.
   const log = args.json ? console.error : console.log;
-  log(`Slopcheck: scanning ${targetPath} (threshold ${threshold})`);
+  log(`Ship Readiness: scanning ${targetPath} (threshold ${threshold})`);
 
   const nodeMajor = Number(String(process.versions.node).split(".")[0]);
   if (nodeMajor < 20) {
@@ -122,7 +122,7 @@ async function main() {
   } else {
     console.log("");
     console.log(markdown);
-    console.log(`Slopcheck: score ${result.score}/100 — ${result.grade.label}`);
+    console.log(`Ship Readiness: score ${result.score}/100 — ${result.grade.label}`);
   }
 
   writeSummary(markdown);
@@ -143,12 +143,12 @@ async function main() {
         body: markdown,
         marker: MARKER,
       });
-      console.log(`Slopcheck: comment ${action} on PR #${prNumber} (id ${id})`);
+      console.log(`Ship Readiness: comment ${action} on PR #${prNumber} (id ${id})`);
     } catch (error) {
       // A read-only token (fork pull requests) cannot comment. That must not
       // turn an advisory scan into a failed build.
-      warning(`Could not post the Slopcheck comment: ${error.message}`);
-      console.log(`Slopcheck: report is available in the job summary instead — ${SITE_URL}`);
+      warning(`Could not post the Ship Readiness comment: ${error.message}`);
+      console.log(`Ship Readiness: report is available in the job summary instead — ${SITE_URL}`);
     }
   } else if (!dryRun) {
     const reason = !prNumber
@@ -158,18 +158,18 @@ async function main() {
         : !token
           ? "no token available"
           : "missing repository information";
-    console.log(`Slopcheck: comment skipped (${reason})`);
+    console.log(`Ship Readiness: comment skipped (${reason})`);
   }
 
   if (status.failing) {
     console.log(
-      `::error::Slopcheck score ${result.score} is at or above the threshold of ${threshold}. See the report above or ${SITE_URL}`
+      `::error::Ship Readiness score ${result.score} is at or above the threshold of ${threshold}. See the report above or ${SITE_URL}`
     );
     process.exitCode = 1;
   }
 }
 
 main().catch((error) => {
-  console.error(`::error::Slopcheck failed: ${error && error.message ? error.message : error}`);
+  console.error(`::error::Ship Readiness failed: ${error && error.message ? error.message : error}`);
   process.exitCode = 2;
 });

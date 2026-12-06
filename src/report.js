@@ -5,7 +5,7 @@
  */
 
 export const MARKER = "<!-- slopcheck-report -->";
-export const SITE_URL = "https://slopcheck.axionventures.com.au/";
+export const SITE_URL = "https://shipreadiness.axionventures.com.au/";
 export const MAX_ROWS = 25;
 
 const SEVERITY_ICON = { high: "🔴 high", medium: "🟠 medium", low: "🟡 low" };
@@ -50,7 +50,7 @@ export function renderComment(result, ctx = {}) {
 
   const lines = [];
   lines.push(MARKER);
-  lines.push(`### Slopcheck: **${score}/100** — ${grade.label}`);
+  lines.push(`### Ship Readiness: **${score}/100** — ${grade.label}`);
   lines.push("");
   if (grade.line) {
     lines.push(`> ${grade.line}`);
@@ -91,7 +91,7 @@ export function renderComment(result, ctx = {}) {
   const footer = [];
   if (ctx.prNumber) footer.push(`PR #${ctx.prNumber}`);
   if (ctx.runUrl) footer.push(`[run log](${ctx.runUrl})`);
-  if (footer.length > 0) lines.push(`<sub>${footer.join(" · ")} · slopcheck-action</sub>`);
+  if (footer.length > 0) lines.push(`<sub>${footer.join(" · ")} · shipreadiness-action</sub>`);
 
   return `${lines.join("\n").trimEnd()}\n`;
 }
