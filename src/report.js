@@ -87,6 +87,8 @@ export function renderComment(result, ctx = {}) {
   lines.push("");
   lines.push(`[Full report and what each check means](${SITE_URL}) — this comment is an advisory scan, not a security audit.`);
   lines.push("");
+  lines.push(`For a deeper whole-repository assessment, Axion Ventures offers the paid SlopCheck report (A$79): ${SITE_URL}report/`);
+  lines.push("");
 
   const footer = [];
   if (ctx.prNumber) footer.push(`PR #${ctx.prNumber}`);
