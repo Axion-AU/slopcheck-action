@@ -14,6 +14,10 @@ This action is a thin CI wrapper around the same dependency-free analysis module
 the website uses. Nothing is uploaded, and no code from the pull request is
 executed.
 
+For a deeper assessment of a whole repository, Axion Ventures offers the paid
+SlopCheck report (A$79) at https://slopcheck.axionventures.com.au/report/. This
+GitHub Action remains free and MIT-licensed.
+
 ## Usage
 
 ```yaml
