@@ -82,6 +82,7 @@ export function renderComment(result, ctx = {}) {
   const sampled = meta.sampledFiles != null ? meta.sampledFiles : coverage.sampledFiles;
   const bits = [`Read ${sampled} of ${treeFiles} files`];
   if (coverage.testFiles != null) bits.push(`${coverage.testFiles} test file${coverage.testFiles === 1 ? "" : "s"}`);
+  if (meta.ignoredFiles) bits.push(`${meta.ignoredFiles} file${meta.ignoredFiles === 1 ? "" : "s"} ignored`);
   if (meta.treeTruncated) bits.push("file listing truncated");
   lines.push(`<sub>${bits.join(" · ")}. Every finding is a heuristic with its own confidence and limitation.</sub>`);
   lines.push("");

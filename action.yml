@@ -10,6 +10,10 @@ inputs:
     description: Path to the checked-out repository to scan, relative to the workspace
     required: false
     default: "."
+  ignore-paths:
+    description: Comma- or newline-separated directory prefixes or glob patterns relative to repository-path
+    required: false
+    default: ""
   threshold:
     description: Fail when the score is at or above this value (0-100). Lower is stricter. Default is advisory.
     required: false
@@ -60,6 +64,7 @@ runs:
         "$NODE_BIN" "$GITHUB_ACTION_PATH/src/main.js"
       env:
         INPUT_REPOSITORY_PATH: ${{ inputs.repository-path }}
+        INPUT_IGNORE_PATHS: ${{ inputs.ignore-paths }}
         INPUT_THRESHOLD: ${{ inputs.threshold }}
         INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
         INPUT_COMMENT: ${{ inputs.comment }}

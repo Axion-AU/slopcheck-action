@@ -125,13 +125,45 @@ export function readTextFile(root, relPath) {
 /* Scan                                                                */
 /* ------------------------------------------------------------------ */
 
+// Node 20 has no path.matchesGlob. Match whole path components so "app"
+// doesn't also exclude "apple". A completed pattern covers its descendants.
+function compileIgnore(input) {
+  const patterns = input.split(/[,\n]/)
+    .map((value) => value.trim().replace(/^(?:\.\/)+/, "").replace(/\/+$/, ""))
+    .filter(Boolean)
+    .map((pattern) => pattern.split("/").map((part) => {
+      if (part === "**") return part;
+      const literal = part.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("^" + literal.replace(/\*+/g, ".*") + "$");
+    }));
+
+  return (file) => {
+    const parts = file.split("/");
+    return patterns.some((pattern) => {
+      // Track all possible positions after each component. A globstar can
+      // consume zero or more components without recursive backtracking.
+      let positions = [0];
+      for (const part of pattern) {
+        if (part === "**") {
+          positions = Array.from({ length: parts.length - positions[0] + 1 }, (_, i) => positions[0] + i);
+        } else {
+          positions = positions.filter((i) => i < parts.length && part.test(parts[i])).map((i) => i + 1);
+        }
+        if (!positions.length) return false;
+      }
+      return true;
+    });
+  };
+}
+
 /**
  * Scan a directory.
  *
  * @param {string} rootDir
+ * @param {string} [ignorePaths] Comma- or newline-separated patterns relative to the root
  * @returns {ReturnType<typeof analyse> & { meta: object }}
  */
-export function scanDirectory(rootDir) {
+export function scanDirectory(rootDir, ignorePaths = "") {
   const root = path.resolve(rootDir);
 
   let stat;
@@ -143,7 +175,9 @@ export function scanDirectory(rootDir) {
   if (!stat.isDirectory()) throw new Error(`repository path is not a directory: ${root}`);
 
   const tree = listTree(root);
-  const sampled = pickFiles(tree.paths);
+  const ignore = compileIgnore(ignorePaths);
+  const paths = ignorePaths ? tree.paths.filter((file) => !ignore(file)) : tree.paths;
+  const sampled = pickFiles(paths);
   const files = {};
 
   for (const relPath of sampled) {
@@ -153,7 +187,7 @@ export function scanDirectory(rootDir) {
 
   const result = analyse({
     meta: { truncated: tree.truncated },
-    paths: tree.paths,
+    paths,
     files,
   });
 
@@ -163,6 +197,7 @@ export function scanDirectory(rootDir) {
       root,
       listingSource: tree.source,
       treeFiles: tree.paths.length,
+      ignoredFiles: tree.paths.length - paths.length,
       treeTruncated: tree.truncated,
       sampledFiles: sampled.length,
       readFiles: Object.keys(files).length,
