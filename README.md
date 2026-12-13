@@ -72,6 +72,7 @@ already means the job passes, so the default is advisory in practice.
 
 | Input | Default | Description |
 | --- | --- | --- |
+| `ignore-paths` | empty | Comma- or newline-separated paths relative to `repository-path`. For example, `vendor/, **/*.generated.js` excludes that directory and generated JS files before sampling. `*` matches within a component and `**` matches zero or more directories. Ignored files are counted in the report. |
 | `repository-path` | `.` | Directory to scan, relative to the workspace (use for monorepos). |
 | `threshold` | `70` | Fail at or above this score (0–100). |
 | `github-token` | `${{ github.token }}` | Used only to write the PR comment. Needs `pull-requests: write`. |
@@ -171,7 +172,7 @@ script/smoke-test.mjs
 test/fixtures/risky/
 ```
 
-`npm test` runs the smoke test. When the upstream analysis module changes, copy
+`npm test` runs the path filtering tests and the smoke test. When the upstream analysis module changes, copy
 it over again rather than editing it here, so CI and the website stay in sync.
 
 The fixture under `test/fixtures/risky/` deliberately contains a committed

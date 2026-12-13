@@ -5,8 +5,8 @@
  * the job summary and outputs, then exits 1 only when the score is at or above
  * the configured threshold.
  *
- * Inputs come from composite-action env (INPUT_REPOSITORY_PATH, INPUT_THRESHOLD,
- * INPUT_GITHUB_TOKEN, INPUT_COMMENT) or from flags, which makes local dry runs
+ * Inputs come from composite-action env (INPUT_REPOSITORY_PATH, INPUT_IGNORE_PATHS,
+ * INPUT_THRESHOLD, INPUT_GITHUB_TOKEN, INPUT_COMMENT) or from flags, which makes local dry runs
  * possible:
  *
  *   node src/main.js --path /some/repo --threshold 70 --dry-run
@@ -107,7 +107,7 @@ async function main() {
     warning(`Node ${process.versions.node} is older than the supported Node 20 runtime.`);
   }
 
-  const result = scanDirectory(targetPath);
+  const result = scanDirectory(targetPath, process.env.INPUT_IGNORE_PATHS);
   const status = gate(result.score, threshold);
 
   const markdown = renderComment(result, {
