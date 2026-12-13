@@ -180,6 +180,11 @@ The fixture under `test/fixtures/risky/` deliberately contains a committed
 tracked on purpose (the `.gitignore` re-includes it). Nothing in it is or ever
 was a working credential; the fixture is what makes the checks testable.
 
+## Contributions
+
+Outside engineers have merged changes into this repository after independent review. Who
+they are and what landed is listed at [axionventures.com.au/contributors](https://axionventures.com.au/contributors?utm_source=github&utm_medium=referral&utm_campaign=first-external-contributions).
+
 ## Commercial support
 
 This Action is free and MIT-licensed. Axion Ventures also offers the paid [SlopCheck report](https://slopcheck.axionventures.com.au/report/) (A$79), [Tender Check](https://axionventures.com.au/tender-check) (A$490 ex GST), and an [Axion Assure](https://axionventures.com.au/assure) launch-readiness pass (A$990 ex GST).
