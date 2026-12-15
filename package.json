@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/ignore-paths.test.js && node script/smoke-test.mjs",
+    "test": "node --test test/*.test.js && node script/smoke-test.mjs",
     "smoke": "node script/smoke-test.mjs",
     "scan": "node src/main.js --path . --dry-run"
   }
