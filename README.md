@@ -147,7 +147,12 @@ Read these before trusting a green check.
 
 ## Local use
 
-Requires Node 20+.
+Requires Node 20+. On GitHub hosted runners the action uses the Node found on
+`PATH`, unchanged. When no Node is on `PATH`, it falls back to the highest
+Node in `$RUNNER_TOOL_CACHE` (`node/*/x64/bin/node`, any major) and verifies
+that the selected binary reports a major version of 20 or above before
+running. When no supported Node exists it fails with a clear error and exit
+code 2. Self-hosted runners without a tool cache need Node 20+ on `PATH`.
 
 ```bash
 node script/smoke-test.mjs                       # fixture scan + assertions

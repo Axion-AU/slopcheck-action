@@ -55,7 +55,16 @@ runs:
         set -euo pipefail
         NODE_BIN="$(command -v node || true)"
         if [ -z "$NODE_BIN" ] && [ -n "${RUNNER_TOOL_CACHE:-}" ]; then
-          NODE_BIN="$(ls -d "$RUNNER_TOOL_CACHE"/node/20*/x64/bin/node 2>/dev/null | sort -V | tail -1 || true)"
+          NODE_BIN="$(ls -d "$RUNNER_TOOL_CACHE"/node/*/x64/bin/node 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "$NODE_BIN" ]; then
+            NODE_VERSION="$("$NODE_BIN" --version 2>/dev/null || true)"
+            NODE_MAJOR="${NODE_VERSION#v}"
+            NODE_MAJOR="${NODE_MAJOR%%.*}"
+            case "$NODE_MAJOR" in
+              ''|*[!0-9]*) NODE_BIN="" ;;
+              *) [ "$NODE_MAJOR" -ge 20 ] || NODE_BIN="" ;;
+            esac
+          fi
         fi
         if [ -z "$NODE_BIN" ]; then
           echo "::error::Slopcheck needs Node 20+ on the runner and could not find a node binary."
