@@ -17,22 +17,9 @@ import fs from "node:fs";
 import { scanDirectory } from "./scan.js";
 import { MARKER, gate, renderComment } from "./report.js";
 import { upsertComment } from "./github.js";
+import { parseArgs } from "./args.js";
 
 const SITE_URL = "https://slopcheck.axionventures.com.au/";
-
-function parseArgs(argv) {
-  const flags = { json: false, dryRun: false, path: null, threshold: null };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--json") flags.json = true;
-    else if (arg === "--dry-run") flags.dryRun = true;
-    else if (arg === "--path") flags.path = argv[++i];
-    else if (arg.startsWith("--path=")) flags.path = arg.slice(7);
-    else if (arg === "--threshold") flags.threshold = argv[++i];
-    else if (arg.startsWith("--threshold=")) flags.threshold = arg.slice(12);
-  }
-  return flags;
-}
 
 function readEvent() {
   const eventPath = process.env.GITHUB_EVENT_PATH;
