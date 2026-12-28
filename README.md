@@ -1,6 +1,6 @@
 # Slopcheck Action
 
-A GitHub Action that runs [Slopcheck](https://slopcheck.axionventures.com.au/)
+A GitHub Action that runs [Slopcheck](https://slopcheck.axionventures.com.au/?utm_source=github&utm_medium=referral&utm_campaign=slopcheck-action-readme&utm_content=free-scan-intro)
 against the code in a pull request and posts the result as a single, updated PR
 comment.
 
